@@ -1,4 +1,6 @@
-# TaskBar
+# MacPaws
+
+![MacPaws logo](../assets/macpaws-logo.jpg)
 
 A lightweight, customisable floating task bar for macOS, written in Rust and
 drawn directly with AppKit. No SwiftUI, no webview, no helper process — one
@@ -67,13 +69,13 @@ shortcuts also build and run on Linux, as a terminal panel (see *Linux*).
 - "Open at login" writes a per-user LaunchAgent (no privileged helper, no
   `SMAppService`).
 - The system Dock can be hidden for as long as the bar runs (the default), so
-  the two never sit on top of each other. TaskBar changes the same `autohide`
+  the two never sit on top of each other. MacPaws changes the same `autohide`
   setting System Settings changes and restores the previous value on quit —
   from the menu, ⌘Q, Ctrl-C or SIGTERM; it never patches system files or asks
   for extra permissions. If the app is force-killed (SIGKILL) the Dock stays
-  hidden only until the next launch (or `taskbar --restore-dock`), which
+  hidden only until the next launch (or `macpaws --restore-dock`), which
   detects the stale borrow and restores it.
-- Three Dock modes: hide while TaskBar runs, auto-hide it permanently, or leave
+- Three Dock modes: hide while MacPaws runs, auto-hide it permanently, or leave
   it completely alone.
 
 **Extra docks**
@@ -252,7 +254,7 @@ every resize step, so dragging stays smooth.
 
 ### Persistence
 
-State lives in `~/Library/Application Support/TaskBar/config.json` (set
+State lives in `~/Library/Application Support/MacPaws/config.json` (set
 `TASKBAR_CONFIG_DIR` to move the whole settings directory somewhere else; the
 tests use a temporary one so they never touch a real install):
 
@@ -313,8 +315,8 @@ macOS 13 or later. Everything else comes from one file:
 ```sh
 cd rust
 brew bundle --file=requirements.txt    # cargo, rustc, rustfmt, clippy
-./scripts/make-app.sh                 # release build + TaskBar.app bundle
-open TaskBar.app
+./scripts/make-app.sh                 # release build + MacPaws.app bundle
+open MacPaws.app
 ```
 
 `requirements.txt` is a Brewfile, so `brew bundle` is the whole install step and
@@ -331,7 +333,7 @@ downloads 1.100.1 on the first cargo command in `rust/` and caches it. To check
 which version is active, run `rustup show` inside `rust/`. CI uses the same
 file, so your machine and CI compile with the same tools.
 
-The script builds, copies the binary and `Info.plist` into `TaskBar.app`,
+The script builds, copies the binary and `Info.plist` into `MacPaws.app`,
 ad-hoc signs it and prints the path. Sign with a Developer ID for distribution.
 
 Quick run without a bundle:
@@ -344,7 +346,7 @@ On Linux there is nothing extra to install and no bundle: `cargo build --release
 produces one binary with no GTK, Qt or X11 dependency. See *Linux* for how to run
 it and how the commands map to freedesktop tools.
 
-Without a bundle macOS sees the app as `taskbar`, and the login item would point
+Without a bundle macOS sees the app as `macpaws`, and the login item would point
 at the debug binary; use the bundle for anything you keep.
 
 ## Continuous integration
@@ -447,9 +449,9 @@ All keys are optional; the value shown is the default.
 | `src/apps.rs` | Running apps, icons/bundle caches, workspace notifications |
 | `src/actions.rs` | Opening items, open panels, link sheet |
 | `src/util.rs` | Geometry, colours, fonts, tooltips |
-| `Info.plist` | Bundle metadata (identifier `com.taskbar.bar`, macOS 13+) |
+| `Info.plist` | Bundle metadata (identifier `com.macpaws.bar`, macOS 13+) |
 | `requirements.txt` | Brewfile: every package needed to build and run, installed with `brew bundle --file=requirements.txt` |
-| `scripts/make-app.sh` | Builds and signs `TaskBar.app` |
+| `scripts/make-app.sh` | Builds and signs `MacPaws.app` |
 
 ## The command panel and Barscript
 
@@ -498,7 +500,7 @@ suggestion rather than a shrug.
 | `cal 3` | Calendar events for the next three days |
 | `spotify play` `next` `track` `volume 40` | Control Spotify |
 | `music play` `next` `track` | Control Apple Music |
-| `notify text` | A notification from TaskBar |
+| `notify text` | A notification from MacPaws |
 | `open Safari` | An app by name, or any file or folder |
 | `url example.com` | Open a link |
 | `search words` | Search the web |
@@ -543,7 +545,7 @@ automation prompt; the panel reports the error if you decline.
 
 ## Opening at login
 
-The toggle writes `~/Library/LaunchAgents/com.taskbar.bar.login.plist` and
+The toggle writes `~/Library/LaunchAgents/com.macpaws.bar.login.plist` and
 bootstraps it with `launchctl`; switching it off boots the agent out and removes
 the file. The agent stores the app's absolute path, so rebuilding to a different
 location needs the toggle flipped again. No privileged helper or signed-bundle
@@ -557,20 +559,20 @@ Linux with a terminal front end instead of a window:
 
 ```sh
 cargo build --release
-./target/release/taskbar                  # the panel (interactive)
-./target/release/taskbar timer 5m tea     # run one line, wait for its timer
-./target/release/taskbar --exec "…"       # for a desktop keyboard shortcut
-./target/release/taskbar --daemon "…"     # stay alive so timers can fire
-./target/release/taskbar --binds          # the keys you have given
-./target/release/taskbar --config         # where the settings file lives
-./target/release/taskbar --help
+./target/release/macpaws                  # the panel (interactive)
+./target/release/macpaws timer 5m tea     # run one line, wait for its timer
+./target/release/macpaws --exec "…"       # for a desktop keyboard shortcut
+./target/release/macpaws --daemon "…"     # stay alive so timers can fire
+./target/release/macpaws --binds          # the keys you have given
+./target/release/macpaws --config         # where the settings file lives
+./target/release/macpaws --help
 ```
 
 It needs no GTK, Qt or X11: the AppKit half is compiled out, so the same crate
 builds into one small binary. A graphical Linux bar (layer-shell/GTK) is not
 shipped; the shared config, language, timers and shortcuts are the same, so a
 future front end can reuse them. Settings live in
-`$XDG_CONFIG_HOME/taskbar/config.json` (or `~/.config/taskbar/config.json`) with
+`$XDG_CONFIG_HOME/macpaws/config.json` (or `~/.config/macpaws/config.json`) with
 the same schema as macOS; `panelColor`, `panelTitle` and `panelPrompt` also
 colour and label the terminal panel.
 
@@ -586,8 +588,8 @@ The commands are the same; the tools underneath are the desktop's:
 | `pmset`, `CGSession` | `loginctl`, `xset`, `swaymsg`, `swaylock` |
 | `caffeinate` | `systemd-inhibit` |
 | `say` | `spd-say`, `espeak` |
-| `shortcuts run` | a desktop keyboard shortcut pointed at `taskbar --exec` |
-| launchd login item | `~/.config/autostart/taskbar.desktop` |
+| `shortcuts run` | a desktop keyboard shortcut pointed at `macpaws --exec` |
+| launchd login item | `~/.config/autostart/macpaws.desktop` |
 
 Each tool is looked for when the command runs; when it is missing the panel says
 what to install instead of failing silently.
@@ -600,7 +602,7 @@ Linux `binds` prints what to bind, and `--exec` is what you bind to:
 
 ```sh
 bind cmd+shift+t timer 25m Focus
-# desktop shortcut → taskbar --exec "timer 25m Focus"
+# desktop shortcut → macpaws --exec "timer 25m Focus"
 ```
 
 ## Languages
@@ -613,16 +615,16 @@ toolchain step.
 
 ## Limits
 
-- macOS has no restylable system task bar, so TaskBar draws its own floating bar.
+- macOS has no restylable system task bar, so MacPaws draws its own floating bar.
   It does not replace the system Dock: it auto-hides it through the same
   `autohide` preference System Settings writes, and puts the old value back when
   it quits (menu Quit, ⌘Q, Ctrl-C or SIGTERM). Only a force-kill (SIGKILL) skips
   that, and then the next launch (or
-  `taskbar --restore-dock`) detects the stale borrow and restores the Dock; you
+  `macpaws --restore-dock`) detects the stale borrow and restores the Dock; you
   can also do it by hand with
   `defaults write com.apple.dock autohide -bool false && killall Dock`.
 - Hiding or restoring the Dock restarts it once, so the Dock flashes for a
-  moment when TaskBar starts and quits.
+  moment when MacPaws starts and quits.
 - The bar is a regular app window owned by the app, not a system extension: it
   appears in the Dock and app switcher.
 - Settings are per user; there is no sync between machines.
@@ -681,19 +683,19 @@ tree.
 
 ## macOS verification checklist
 
-Run this on a real Mac after `cd rust && ./scripts/make-app.sh && open TaskBar.app`.
+Run this on a real Mac after `cd rust && ./scripts/make-app.sh && open MacPaws.app`.
 Check each item and note the result; everything here is type-checked only on
 Linux.
 
 ### Build and launch
 
-- [ ] `./scripts/make-app.sh` finishes without errors and produces `TaskBar.app`.
-- [ ] `open TaskBar.app` launches; a floating bar appears at the top of the screen.
+- [ ] `./scripts/make-app.sh` finishes without errors and produces `MacPaws.app`.
+- [ ] `open MacPaws.app` launches; a floating bar appears at the top of the screen.
 - [ ] The bar stays above other windows (floating level) and does not steal focus
       from the frontmost app.
-- [ ] `taskbar --exec 'version'` prints `TaskBar 1.2.0` and exits 0.
-- [ ] `taskbar --binds` lists bindings (empty on a fresh install) and exits 0.
-- [ ] `taskbar --config` prints the config path and exits 0.
+- [ ] `macpaws --exec 'version'` prints `MacPaws 1.2.0` and exits 0.
+- [ ] `macpaws --binds` lists bindings (empty on a fresh install) and exits 0.
+- [ ] `macpaws --config` prints the config path and exits 0.
 
 ### Bar and command panel
 
@@ -766,7 +768,7 @@ Linux.
 
 ### Persistence and config
 
-- [ ] `backup` creates a file under `~/Library/Application Support/TaskBar/backups/`.
+- [ ] `backup` creates a file under `~/Library/Application Support/MacPaws/backups/`.
 - [ ] `backups` lists it; `restore <name>` restores and reloads config.
 - [ ] `backup ../evil` is rejected (path traversal).
 - [ ] `var x 5` then `vars` shows `x = 5`; `$x` expands in later commands.
@@ -776,11 +778,11 @@ Linux.
 ### Login item
 
 - [ ] Enabling "open at login" in settings registers a LaunchAgent; logging out
-      and back in relaunches TaskBar.
+      and back in relaunches MacPaws.
 
 ### Plugins
 
-- [ ] Placing an executable `taskbar-hello` on `$PATH` makes `plugins` list
+- [ ] Placing an executable `macpaws-hello` on `$PATH` makes `plugins` list
       `hello` and `hello` run it.
 - [ ] A plugin that never exits leaves the panel usable for 10 s, then is stopped
       with a message instead of

@@ -1,0 +1,4 @@
+/target
+TaskBar.app
+.DS_Store
+*.o
