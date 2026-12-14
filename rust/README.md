@@ -375,8 +375,11 @@ runs. Update the SHA and the comment together.
 
 A red job means one of the four steps failed; the log names the step and the
 first error. The macOS step is a type check only: it does not run the AppKit
-code (see *Verification status*). Nothing in the workflow builds or signs a
-bundle; use `./scripts/make-app.sh` on a Mac for that.
+code (see *Verification status*). Nothing in the workflow builds or signs a bundle; use `./scripts/make-app.sh` on a Mac for that.
+
+Dependency audit (optional, needs network): `cargo audit` checks `Cargo.lock`
+against the RustSec advisory database. It is not part of CI because it needs
+network access; run it locally after `cargo install cargo-audit`.
 
 ## Configuration reference
 
@@ -625,8 +628,9 @@ toolchain step.
   `defaults write com.apple.dock autohide -bool false && killall Dock`.
 - Hiding or restoring the Dock restarts it once, so the Dock flashes for a
   moment when MacPaws starts and quits.
-- The bar is a regular app window owned by the app, not a system extension: it
-  appears in the Dock and app switcher.
+- MacPaws is an accessory app: it has no Dock icon and does not appear in the
+  app switcher. The bar is still a regular window owned by the app, not a system
+  extension.
 - Settings are per user; there is no sync between machines.
 
 ## Remaining follow-ups

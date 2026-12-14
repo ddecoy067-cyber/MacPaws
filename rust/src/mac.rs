@@ -41,7 +41,7 @@ pub fn run() {
     }
     let mtm = MainThreadMarker::new().expect("MacPaws must start on the main thread");
     let app = NSApplication::sharedApplication(mtm);
-    app.setActivationPolicy(NSApplicationActivationPolicy::Regular);
+    app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
 
     let delegate = AppDelegate::new(mtm);
     DELEGATE.with(|slot| *slot.borrow_mut() = Some(delegate.clone()));
